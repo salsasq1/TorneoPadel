@@ -1,0 +1,380 @@
+// Datos geográficos generados. Coordenadas de municipios: centroides (SoftlineGeoDB/INE).
+// Coordenadas de sedes y distritos: aproximadas.
+export const PLACES = {"Ajalvir":[40.5351,-3.4807],"Alameda del Valle":[40.9166,-3.8437],"Alcalá de Henares":[40.4803,-3.3693],"Alcobendas":[40.541,-3.6324],"Alcorcón":[40.3516,-3.8285],"Aldea del Fresno":[40.3259,-4.2024],"Algete":[40.596,-3.4977],"Alpedrete":[40.6588,-4.0238],"Ambite":[40.3318,-3.1788],"Anchuelo":[40.4658,-3.2697],"Aranjuez":[40.0334,-3.6028],"Arganda del Rey":[40.3007,-3.4391],"Arroyomolinos":[40.2682,-3.9194],"Batres":[40.2109,-3.9236],"Becerril de la Sierra":[40.7173,-3.9863],"Belmonte de Tajo":[40.134,-3.3395],"Berzosa del Lozoya":[40.9756,-3.524],"Boadilla del Monte":[40.4078,-3.8758],"Braojos":[41.0403,-3.6434],"Brea de Tajo":[40.2302,-3.1078],"Brunete":[40.4055,-3.9986],"Buitrago del Lozoya":[40.9935,-3.6364],"Bustarviejo":[40.8585,-3.7096],"Cabanillas de la Sierra":[40.8212,-3.6244],"Cadalso de los Vidrios":[40.3016,-4.4426],"Camarma de Esteruelas":[40.5501,-3.3791],"Campo Real":[40.3392,-3.3828],"Canencia":[40.9096,-3.7378],"Carabaña":[40.2569,-3.2371],"Casarrubuelos":[40.1718,-3.8336],"Cenicientos":[40.264,-4.4666],"Cercedilla":[40.7428,-4.0562],"Cervera de Buitrago":[40.9222,-3.5305],"Chapinería":[40.3778,-4.2097],"Chinchón":[40.1413,-3.4223],"Ciempozuelos":[40.1585,-3.6165],"Cobeña":[40.5674,-3.5046],"Collado Mediano":[40.6944,-4.0231],"Collado Villalba":[40.643,-3.9927],"Colmenar Viejo":[40.6577,-3.7667],"Colmenar de Oreja":[40.1076,-3.3884],"Colmenar del Arroyo":[40.4192,-4.2021],"Colmenarejo":[40.5605,-4.0174],"Corpa":[40.4245,-3.2625],"Coslada":[40.4265,-3.5675],"Cubas de la Sagra":[40.1915,-3.838],"Daganzo de Arriba":[40.5453,-3.4584],"El Atazar":[40.9345,-3.4705],"El Berrueco":[40.8895,-3.5577],"El Boalo":[40.7193,-3.918],"El Escorial":[40.585,-4.127],"El Molar":[40.7329,-3.5828],"El Vellón":[40.766,-3.5815],"El Álamo":[40.2283,-3.9908],"Estremera":[40.1848,-3.1059],"Fresnedillas de la Oliva":[40.4876,-4.1701],"Fresno de Torote":[40.5928,-3.4119],"Fuenlabrada":[40.2822,-3.7909],"Fuente el Saz de Jarama":[40.6328,-3.5142],"Fuentidueña de Tajo":[40.1187,-3.1594],"Galapagar":[40.5784,-4.004],"Garganta de los Montes":[40.9217,-3.6873],"Gargantilla del Lozoya y Pinilla de Buitrago":[40.965,-3.7183],"Gascones":[41.0187,-3.6423],"Getafe":[40.304,-3.7294],"Griñón":[40.2141,-3.8496],"Guadalix de la Sierra":[40.7852,-3.6913],"Guadarrama":[40.6735,-4.0867],"Horcajo de la Sierra-Aoslos":[41.0655,-3.5857],"Horcajuelo de la Sierra":[41.0604,-3.5459],"Hoyo de Manzanares":[40.6224,-3.9068],"Humanes de Madrid":[40.2503,-3.8284],"La Acebeda":[41.0867,-3.6252],"La Cabrera":[40.8646,-3.615],"La Hiruela":[41.0806,-3.4536],"La Serna del Monte":[41.0328,-3.626],"Las Rozas de Madrid":[40.492,-3.8746],"Leganés":[40.3317,-3.7666],"Loeches":[40.3846,-3.4101],"Los Molinos":[40.7152,-4.0725],"Los Santos de la Humosa":[40.5015,-3.2596],"Lozoya":[40.952,-3.7934],"Lozoyuela-Navas-Sieteiglesias":[40.9278,-3.6184],"Madarcos":[41.0474,-3.5827],"Majadahonda":[40.4721,-3.8741],"Manzanares el Real":[40.7261,-3.8649],"Meco":[40.5538,-3.3291],"Mejorada del Campo":[40.3968,-3.4885],"Miraflores de la Sierra":[40.8139,-3.7654],"Montejo de la Sierra":[41.0592,-3.53],"Moraleja de Enmedio":[40.2598,-3.8597],"Moralzarzal":[40.6813,-3.9728],"Morata de Tajuña":[40.2286,-3.4341],"Móstoles":[40.3236,-3.8649],"Navacerrada":[40.7309,-4.0138],"Navalafuente":[40.8244,-3.674],"Navalagamella":[40.4687,-4.1199],"Navalcarnero":[40.2885,-4.0148],"Navarredonda y San Mamés":[40.9908,-3.7263],"Navas del Rey":[40.3826,-4.2523],"Nuevo Baztán":[40.3661,-3.2431],"Olmeda de las Fuentes":[40.3697,-3.2216],"Orusco de Tajuña":[40.2843,-3.2094],"Paracuellos de Jarama":[40.5049,-3.5315],"Parla":[40.2378,-3.7709],"Patones":[40.8557,-3.4851],"Pedrezuela":[40.7456,-3.6033],"Pelayos de la Presa":[40.3594,-4.3361],"Perales de Tajuña":[40.2334,-3.3533],"Pezuela de las Torres":[40.4185,-3.1776],"Pinilla del Valle":[40.927,-3.8177],"Pinto":[40.2432,-3.6982],"Piñuécar-Gandullas":[41.0329,-3.5995],"Pozuelo de Alarcón":[40.4359,-3.8158],"Pozuelo del Rey":[40.3666,-3.3217],"Prádena del Rincón":[41.0442,-3.5418],"Puebla de la Sierra":[41.0122,-3.4452],"Puentes Viejas":[40.9645,-3.5833],"Quijorna":[40.4269,-4.0576],"Rascafría":[40.9057,-3.881],"Redueña":[40.8166,-3.602],"Ribatejada":[40.6674,-3.3932],"Rivas-Vaciamadrid":[40.328,-3.5161],"Robledillo de la Jara":[40.9521,-3.5239],"Robledo de Chavela":[40.5018,-4.2394],"Robregordo":[41.1067,-3.5935],"Rozas de Puerto Real":[40.3098,-4.4899],"San Agustín del Guadalix":[40.6789,-3.6174],"San Fernando de Henares":[40.4253,-3.535],"San Lorenzo de El Escorial":[40.5925,-4.1451],"San Martín de Valdeiglesias":[40.3616,-4.397],"San Martín de la Vega":[40.2077,-3.57],"San Sebastián de los Reyes":[40.5471,-3.6267],"Santa María de la Alameda":[40.5961,-4.2581],"Santorcaz":[40.4723,-3.235],"Serranillos del Valle":[40.2052,-3.8843],"Sevilla la Nueva":[40.3466,-4.0273],"Somosierra":[41.1329,-3.5808],"Soto del Real":[40.7529,-3.7883],"Talamanca de Jarama":[40.7462,-3.5149],"Tielmes":[40.2465,-3.3131],"Titulcia":[40.1355,-3.5707],"Torrejón de Ardoz":[40.4592,-3.479],"Torrejón de Velasco":[40.1874,-3.7789],"Torrejón de la Calzada":[40.1999,-3.795],"Torrelaguna":[40.828,-3.5382],"Torrelodones":[40.5765,-3.9314],"Torremocha de Jarama":[40.8356,-3.4958],"Torres de la Alameda":[40.4066,-3.363],"Tres Cantos":[40.6049,-3.7042],"Valdaracete":[40.2101,-3.192],"Valdeavero":[40.6313,-3.3316],"Valdelaguna":[40.1621,-3.3668],"Valdemanco":[40.8718,-3.6635],"Valdemaqueda":[40.511,-4.2951],"Valdemorillo":[40.5022,-4.0671],"Valdemoro":[40.1889,-3.6788],"Valdeolmos-Alalpardo":[40.6296,-3.4746],"Valdepiélagos":[40.7628,-3.4637],"Valdetorres de Jarama":[40.6956,-3.5126],"Valdilecha":[40.295,-3.3037],"Valverde de Alcalá":[40.4189,-3.2985],"Velilla de San Antonio":[40.3663,-3.4883],"Venturada":[40.7996,-3.6178],"Villa del Prado":[40.2764,-4.3055],"Villaconejos":[40.1039,-3.4857],"Villalbilla":[40.4327,-3.2978],"Villamanrique de Tajo":[40.0678,-3.2386],"Villamanta":[40.3006,-4.1076],"Villamantilla":[40.3387,-4.1298],"Villanueva de Perales":[40.347,-4.1013],"Villanueva de la Cañada":[40.4478,-4.0034],"Villanueva del Pardillo":[40.4895,-3.9644],"Villar del Olmo":[40.3362,-3.2354],"Villarejo de Salvanés":[40.1678,-3.2723],"Villaviciosa de Odón":[40.3576,-3.8965],"Villavieja del Lozoya":[41.006,-3.6708],"Zarzalejo":[40.5482,-4.1825],"Madrid · Centro":[40.4168,-3.7038],"Madrid · Arganzuela":[40.398,-3.6985],"Madrid · Retiro":[40.411,-3.676],"Madrid · Salamanca":[40.43,-3.677],"Madrid · Chamartín":[40.458,-3.677],"Madrid · Tetuán":[40.46,-3.698],"Madrid · Chamberí":[40.434,-3.704],"Madrid · Fuencarral-El Pardo":[40.493,-3.708],"Madrid · Moncloa-Aravaca":[40.44,-3.76],"Madrid · Latina":[40.402,-3.748],"Madrid · Carabanchel":[40.383,-3.728],"Madrid · Usera":[40.383,-3.706],"Madrid · Puente de Vallecas":[40.391,-3.668],"Madrid · Moratalaz":[40.407,-3.645],"Madrid · Ciudad Lineal":[40.444,-3.651],"Madrid · Hortaleza":[40.47,-3.64],"Madrid · Villaverde":[40.346,-3.7],"Madrid · Villa de Vallecas":[40.37,-3.612],"Madrid · Vicálvaro":[40.403,-3.608],"Madrid · San Blas-Canillejas":[40.429,-3.607],"Madrid · Barajas":[40.473,-3.58]};
+export const OUTLINE = [[-3.068,40.157],[-3.098,40.153],[-3.054,40.107],[-3.061,40.09],[-3.088,40.07],[-3.118,40.062],[-3.161,40.065],[-3.177,40.09],[-3.209,40.063],[-3.277,40.047],[-3.303,40.054],[-3.327,40.079],[-3.377,40.075],[-3.376,40.05],[-3.425,40.047],[-3.429,40.039],[-3.49,40.048],[-3.515,40.043],[-3.529,40.018],[-3.59,40.013],[-3.594,40.002],[-3.638,39.989],[-3.631,39.969],[-3.662,39.966],[-3.698,39.947],[-3.711,39.955],[-3.745,39.941],[-3.756,39.921],[-3.815,39.886],[-3.834,39.9],[-3.866,39.903],[-3.876,39.929],[-3.829,39.94],[-3.808,39.955],[-3.752,39.953],[-3.73,39.987],[-3.7,40.019],[-3.679,40.016],[-3.668,40.029],[-3.62,40.056],[-3.628,40.075],[-3.61,40.084],[-3.607,40.109],[-3.656,40.125],[-3.666,40.136],[-3.691,40.133],[-3.724,40.147],[-3.745,40.133],[-3.772,40.14],[-3.8,40.176],[-3.835,40.161],[-3.865,40.187],[-3.91,40.19],[-3.953,40.213],[-3.992,40.21],[-4.026,40.236],[-4.071,40.265],[-4.104,40.242],[-4.151,40.249],[-4.144,40.264],[-4.167,40.273],[-4.18,40.294],[-4.203,40.289],[-4.204,40.269],[-4.246,40.274],[-4.271,40.233],[-4.296,40.219],[-4.311,40.234],[-4.341,40.24],[-4.357,40.271],[-4.357,40.31],[-4.38,40.314],[-4.384,40.289],[-4.399,40.284],[-4.428,40.258],[-4.437,40.238],[-4.48,40.23],[-4.517,40.214],[-4.536,40.2],[-4.575,40.207],[-4.579,40.217],[-4.559,40.234],[-4.569,40.257],[-4.554,40.277],[-4.529,40.293],[-4.54,40.328],[-4.527,40.338],[-4.504,40.315],[-4.456,40.32],[-4.457,40.345],[-4.44,40.35],[-4.439,40.38],[-4.432,40.398],[-4.414,40.41],[-4.377,40.407],[-4.324,40.419],[-4.34,40.432],[-4.323,40.449],[-4.323,40.551],[-4.29,40.565],[-4.283,40.595],[-4.289,40.626],[-4.272,40.629],[-4.262,40.606],[-4.215,40.605],[-4.161,40.623],[-4.172,40.68],[-4.16,40.69],[-4.115,40.742],[-4.098,40.748],[-4.097,40.765],[-4.07,40.794],[-4.021,40.781],[-3.98,40.8],[-3.962,40.822],[-3.965,40.838],[-3.947,40.865],[-3.953,40.893],[-3.895,40.967],[-3.782,41.0],[-3.75,41.035],[-3.739,41.054],[-3.695,41.083],[-3.68,41.084],[-3.65,41.107],[-3.614,41.149],[-3.583,41.161],[-3.54,41.165],[-3.54,41.15],[-3.511,41.134],[-3.476,41.096],[-3.426,41.073],[-3.438,41.043],[-3.397,41.007],[-3.417,40.977],[-3.436,40.934],[-3.46,40.905],[-3.444,40.888],[-3.468,40.856],[-3.476,40.826],[-3.503,40.789],[-3.466,40.784],[-3.443,40.761],[-3.447,40.741],[-3.434,40.731],[-3.456,40.709],[-3.461,40.693],[-3.442,40.678],[-3.405,40.67],[-3.4,40.692],[-3.373,40.678],[-3.365,40.648],[-3.324,40.63],[-3.33,40.597],[-3.31,40.58],[-3.282,40.569],[-3.282,40.553],[-3.297,40.537],[-3.244,40.537],[-3.2,40.515],[-3.195,40.478],[-3.199,40.442],[-3.156,40.439],[-3.131,40.405],[-3.154,40.332],[-3.178,40.315],[-3.184,40.269],[-3.196,40.248],[-3.173,40.239],[-3.16,40.257],[-3.112,40.286],[-3.079,40.224],[-3.087,40.194],[-3.068,40.157]];
+export const DEFAULT_VENUES = [
+{
+"id": "v00",
+"name": "SetPoint Getafe",
+"muni": "Getafe",
+"addr": "C/ Morse 53",
+"lat": 40.3175,
+"lng": -3.704,
+"url": "https://playtomic.com/es/clubs/setpoint-getafe",
+"phone": null,
+"info": "7 pistas indoor"
+},
+{
+"id": "v01",
+"name": "BamVolea Get Indoor",
+"muni": "Getafe",
+"addr": "C/ Morse 57",
+"lat": 40.3172,
+"lng": -3.7035,
+"url": "https://playtomic.com/es/clubs/get-indoor-padel",
+"phone": null,
+"info": "14 pistas indoor"
+},
+{
+"id": "v02",
+"name": "Padel Sport Indoor Getafe",
+"muni": "Getafe",
+"addr": "C/ Fundidores 3",
+"lat": 40.3195,
+"lng": -3.701,
+"url": "https://playtomic.com/es/clubs/club-deportivo-elementa-psig-psig",
+"phone": null,
+"info": "7 pistas indoor"
+},
+{
+"id": "v03",
+"name": "Madriz PadelSur",
+"muni": "Getafe",
+"addr": "C/ Sindicalismo 12",
+"lat": 40.321,
+"lng": -3.7,
+"url": "https://playtomic.com/es/clubs/madriz-padelsur",
+"phone": null,
+"info": "4 pistas indoor"
+},
+{
+"id": "v04",
+"name": "MG Indoor Padel Club",
+"muni": "Getafe",
+"addr": "C/ Innovación 15",
+"lat": 40.32,
+"lng": -3.699,
+"url": "https://playtomic.com/es/clubs/mg-indoor-padel-club",
+"phone": null,
+"info": "Indoor"
+},
+{
+"id": "v05",
+"name": "Velo Academy",
+"muni": "Getafe",
+"addr": "Av. Juan Carlos I s/n, CC Getafe 3",
+"lat": 40.296,
+"lng": -3.744,
+"url": "https://playtomic.com/es/clubs/velo-academy",
+"phone": null,
+"info": "3 pistas indoor"
+},
+{
+"id": "v06",
+"name": "Wellsport Padel Club",
+"muni": "Leganés",
+"addr": "C/ Humanes de Madrid 6",
+"lat": 40.338,
+"lng": -3.752,
+"url": "https://playtomic.com/es/clubs/wellsport-padel-club",
+"phone": null,
+"info": "Indoor"
+},
+{
+"id": "v07",
+"name": "Clipadel (Leganés Indoor Pádel)",
+"muni": "Leganés",
+"addr": "C/ Isaac Peral 4",
+"lat": 40.334,
+"lng": -3.748,
+"url": "https://playtomic.com/es/clubs/clipadel-club-leganes-indoor-padel",
+"phone": null,
+"info": "7 pistas indoor"
+},
+{
+"id": "v08",
+"name": "Alpha Padel",
+"muni": "Alcorcón",
+"addr": "Ctra. M-506, km 9",
+"lat": 40.33,
+"lng": -3.818,
+"url": "https://playtomic.com/es/clubs/alpha-padel",
+"phone": null,
+"info": "Club"
+},
+{
+"id": "v09",
+"name": "Forus Fuenlabrada",
+"muni": "Fuenlabrada",
+"addr": "C/ Girasoles 10",
+"lat": 40.276,
+"lng": -3.808,
+"url": "https://playtomic.com/es/clubs/forus-fuenlabrada",
+"phone": null,
+"info": "10 pistas"
+},
+{
+"id": "v10",
+"name": "Club de Pádel Fuenlabrada",
+"muni": "Fuenlabrada",
+"addr": "Av. de las Provincias 18",
+"lat": 40.293,
+"lng": -3.79,
+"url": "https://playtomic.com/es/clubs/club-de-padel-fuenlabrada",
+"phone": null,
+"info": "Exterior"
+},
+{
+"id": "v11",
+"name": "Pádel 2.0",
+"muni": "Móstoles",
+"addr": "C/ Puerto de Navacerrada 57",
+"lat": 40.33,
+"lng": -3.88,
+"url": "https://playtomic.com/es/clubs/padel-2-0",
+"phone": null,
+"info": "9 pistas"
+},
+{
+"id": "v12",
+"name": "Body Padel Carlos Castro",
+"muni": "Móstoles",
+"addr": "C/ Ciclista David Gea s/n",
+"lat": 40.32,
+"lng": -3.882,
+"url": "https://playtomic.com/es/clubs/body-padel-carlos-castro-manager",
+"phone": null,
+"info": "3 pistas indoor"
+},
+{
+"id": "v13",
+"name": "Forus Móstoles",
+"muni": "Móstoles",
+"addr": "C/ Margaritas s/n",
+"lat": 40.312,
+"lng": -3.858,
+"url": "https://playtomic.com/es/clubs/new-forus-mostoles",
+"phone": null,
+"info": "Pádel y tenis"
+},
+{
+"id": "v14",
+"name": "Padel Family Indoor",
+"muni": "Valdemoro",
+"addr": "Av. de Madrid 6, P.I. La Albresa",
+"lat": 40.199,
+"lng": -3.663,
+"url": "https://playtomic.com/es/clubs/padel-family-indoor",
+"phone": null,
+"info": "5 pistas indoor"
+},
+{
+"id": "v15",
+"name": "Padel Sur",
+"muni": "Torrejón de la Calzada",
+"addr": "C/ Clara Campoamor 40",
+"lat": 40.2,
+"lng": -3.796,
+"url": "https://playtomic.com/es/clubs/padel-sur",
+"phone": null,
+"info": "6 pistas"
+},
+{
+"id": "v16",
+"name": "Rivapadel Sport Club",
+"muni": "Rivas-Vaciamadrid",
+"addr": "Av. de José Hierro 28",
+"lat": 40.354,
+"lng": -3.537,
+"url": "https://playtomic.com/es/clubs/rivapadel-sport-club",
+"phone": null,
+"info": "Pádel y tenis"
+},
+{
+"id": "v17",
+"name": "BamVolea Padel Training",
+"muni": "Rivas-Vaciamadrid",
+"addr": "Av. de la Técnica 3",
+"lat": 40.343,
+"lng": -3.528,
+"url": "https://playtomic.com/es/clubs/indoor-padel-training",
+"phone": null,
+"info": "Indoor"
+},
+{
+"id": "v18",
+"name": "La Garena Sports Club",
+"muni": "Alcalá de Henares",
+"addr": "C/ Leonardo Torres Quevedo 42",
+"lat": 40.495,
+"lng": -3.4,
+"url": "https://playtomic.com/es/clubs/la-garena-sports-club",
+"phone": null,
+"info": "Club"
+},
+{
+"id": "v19",
+"name": "Pádel Soto Torrejón",
+"muni": "Torrejón de Ardoz",
+"addr": "Av. Jorge Oteiza 3",
+"lat": 40.468,
+"lng": -3.443,
+"url": "https://playtomic.com/es/clubs/padel-soto-torrejon",
+"phone": null,
+"info": "14 pistas"
+},
+{
+"id": "v20",
+"name": "Las Rozas Padel Center",
+"muni": "Las Rozas de Madrid",
+"addr": "Av. Ntra. Sra. de Retamar 16-B",
+"lat": 40.497,
+"lng": -3.87,
+"url": "https://playtomic.com/es/clubs/las-rozas-padel-center",
+"phone": null,
+"info": "15 pistas"
+},
+{
+"id": "v21",
+"name": "Club Maspadel",
+"muni": "Las Rozas de Madrid",
+"addr": "Av. Lazarejo 17",
+"lat": 40.51,
+"lng": -3.894,
+"url": "https://playtomic.com/es/clubs/club-maspadel",
+"phone": null,
+"info": "10 pistas"
+},
+{
+"id": "v22",
+"name": "Club Monte Rozas",
+"muni": "Las Rozas de Madrid",
+"addr": "Av. de Atenas 73",
+"lat": 40.505,
+"lng": -3.88,
+"url": "https://playtomic.com/es/clubs/club-monte-rozas",
+"phone": null,
+"info": "Pádel y tenis"
+},
+{
+"id": "v23",
+"name": "Padel Kas",
+"muni": "Madrid · Villa de Vallecas",
+"addr": "C/ Luis I 56-58",
+"lat": 40.364,
+"lng": -3.66,
+"url": "https://playtomic.com/es/clubs/padel-kas",
+"phone": null,
+"info": "4 pistas indoor"
+},
+{
+"id": "v24",
+"name": "Club Teypasport",
+"muni": "Madrid · Hortaleza",
+"addr": "Av. de las Piceas 13",
+"lat": 40.462,
+"lng": -3.628,
+"url": "https://playtomic.com/es/clubs/club-teypasport",
+"phone": null,
+"info": "2 pistas"
+},
+{
+"id": "v25",
+"name": "Padel Yoofit Chamartín",
+"muni": "Madrid · Chamartín",
+"addr": "Estación de Chamartín",
+"lat": 40.472,
+"lng": -3.682,
+"url": "https://playtomic.com/es/clubs/padel-yoofit-chamartin",
+"phone": null,
+"info": "Club"
+},
+{
+"id": "v26",
+"name": "Padel Greenfield",
+"muni": "Madrid · Carabanchel",
+"addr": "Ctra. Carabanchel a Villaverde 82",
+"lat": 40.36,
+"lng": -3.718,
+"url": null,
+"phone": null,
+"info": "Club"
+},
+{
+"id": "v27",
+"name": "Padel Holos",
+"muni": "Madrid · Carabanchel",
+"addr": "Rda. Don Bosco 3",
+"lat": 40.374,
+"lng": -3.751,
+"url": null,
+"phone": "618 58 22 00",
+"info": "3 pistas indoor"
+},
+{
+"id": "v28",
+"name": "Club Pádel La Unión",
+"muni": "Madrid · Villa de Vallecas",
+"addr": "C/ Diego Olivera Victorio 5",
+"lat": 40.372,
+"lng": -3.618,
+"url": null,
+"phone": null,
+"info": "Club"
+},
+{
+"id": "v29",
+"name": "Centro Delicias Madrid",
+"muni": "Madrid · Arganzuela",
+"addr": "Pº de las Delicias 61",
+"lat": 40.4,
+"lng": -3.693,
+"url": null,
+"phone": null,
+"info": "Club"
+},
+{
+"id": "v30",
+"name": "CDE Innova Moratalaz – Lili Álvarez",
+"muni": "Madrid · Moratalaz",
+"addr": "C/ de la Riviera 4",
+"lat": 40.405,
+"lng": -3.643,
+"url": null,
+"phone": null,
+"info": "Club"
+},
+{
+"id": "v31",
+"name": "Calido Valdebebas",
+"muni": "Madrid · Hortaleza",
+"addr": "C/ Carlos Fernández Casado 36",
+"lat": 40.484,
+"lng": -3.618,
+"url": null,
+"phone": null,
+"info": "Club"
+},
+{
+"id": "v32",
+"name": "Club Suanzes Deporte & Ocio",
+"muni": "Madrid · San Blas-Canillejas",
+"addr": "Pl. de las Olivas 5",
+"lat": 40.446,
+"lng": -3.6,
+"url": null,
+"phone": null,
+"info": "Club"
+},
+{
+"id": "v33",
+"name": "BamVolea Ciudad de la Raqueta",
+"muni": "Madrid · Fuencarral-El Pardo",
+"addr": "C/ Monasterio de El Paular 2",
+"lat": 40.505,
+"lng": -3.708,
+"url": null,
+"phone": null,
+"info": "Club grande"
+}
+];
