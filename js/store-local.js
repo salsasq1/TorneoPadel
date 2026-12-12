@@ -42,12 +42,16 @@ export function createLocalStore() {
 
     async register(d) {
       const id = uid('pl');
-      db.players.push({ id, nombre: d.nombre, inicial: (d.ap1 || '').slice(0, 1).toUpperCase(), nick: d.nick, municipio: d.municipio, createdAt: Date.now() });
+      db.players.push({ id, nombre: d.nombre, inicial: (d.ap1 || '').slice(0, 1).toUpperCase(), nick: d.nick, municipio: d.municipio, nivel: +d.nivel || 3, createdAt: Date.now() });
       db.priv[id] = { ap1: d.ap1, ap2: d.ap2 || '' };
       db.pins[id] = d.pin;
       me.playerId = id; save(); saveMe(); return id;
     },
     async recover(playerId, pin) { if (db.pins[playerId] !== pin) fail('PIN incorrecto.'); me.playerId = playerId; saveMe(); },
+    async setLevel(pid, nivel) {
+      if (!me.isAdmin && !(pid === me.playerId && regOpen())) fail('Solo puedes cambiar tu nivel mientras la inscripción esté abierta.');
+      const p = db.players.find(x => x.id === pid); if (p) { p.nivel = nivel; save(); }
+    },
     async forgetMe() { me.playerId = null; saveMe(); },
     async deleteMe() {
       if (!regOpen() && !me.isAdmin) fail('Solo puedes borrarte mientras la inscripción esté abierta. Pídeselo al organizador.');
@@ -101,7 +105,7 @@ export function createLocalStore() {
     async demoSeed(people) {
       for (const p of people) {
         const id = uid('pl');
-        db.players.push({ id, nombre: p.nombre, inicial: p.ap1[0], nick: p.nick, municipio: p.municipio, createdAt: Date.now() });
+        db.players.push({ id, nombre: p.nombre, inicial: p.ap1[0], nick: p.nick, municipio: p.municipio, nivel: p.nivel || 3, createdAt: Date.now() });
         db.priv[id] = { ap1: p.ap1, ap2: p.ap2 }; db.pins[id] = '1234';
       }
       save();

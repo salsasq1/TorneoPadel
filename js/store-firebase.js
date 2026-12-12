@@ -82,7 +82,7 @@ export async function createFirebaseStore(config, adminEmail) {
       const uid = myUid();
       const ref = doc(collection(db, 'players'));
       const b = writeBatch(db);
-      b.set(ref, { nombre: d.nombre, inicial: (d.ap1 || '').slice(0, 1).toUpperCase(), nick: d.nick, municipio: d.municipio, createdAt: Date.now() });
+      b.set(ref, { nombre: d.nombre, inicial: (d.ap1 || '').slice(0, 1).toUpperCase(), nick: d.nick, municipio: d.municipio, nivel: +d.nivel || 3, createdAt: Date.now() });
       b.set(doc(db, 'private', ref.id), { ap1: d.ap1, ap2: d.ap2 || '' });
       b.set(doc(db, 'pins', ref.id), { pin: d.pin });
       b.set(doc(db, 'links', uid), { playerId: ref.id, pin: d.pin });
@@ -93,6 +93,9 @@ export async function createFirebaseStore(config, adminEmail) {
       await setDoc(doc(db, 'links', myUid()), { playerId, pin }).catch(e => {
         if (String(e?.code).includes('permission')) throw new Error('PIN incorrecto.'); throw e;
       });
+    },
+    async setLevel(pid, nivel) {
+      await updateDoc(doc(db, 'players', pid), { nivel }).catch(e => { if (String(e?.code).includes('permission')) throw new Error('Solo puedes cambiar tu nivel mientras la inscripción esté abierta.'); throw e; });
     },
     async forgetMe() { await deleteDoc(doc(db, 'links', myUid())); },
     async deleteMe() {

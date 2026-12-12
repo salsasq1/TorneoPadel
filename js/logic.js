@@ -21,11 +21,31 @@ export const uid = (p = '') => p + Date.now().toString(36) + Math.random().toStr
 
 // ── Sorteo de parejas ──
 // Devuelve { pairs:[{id,a,b}], bench:[playerId] } — si son impares, uno queda de reserva.
-export function drawPairs(playerIds) {
-  const s = shuffle(playerIds);
-  const pairs = [];
-  for (let i = 0; i + 1 < s.length; i += 2) pairs.push({ id: 'p' + (pairs.length + 1), a: s[i], b: s[i + 1] });
-  return { pairs, bench: s.length % 2 ? [s[s.length - 1]] : [] };
+// Niveles autodeclarados (1–5). Descripciones comunes para todos.
+export const LEVELS = [
+  [1, 'Iniciación', 'Nunca he jugado o solo alguna vez suelta.'],
+  [2, 'Básico', 'Juego de vez en cuando; peloteo, pero me cuesta la pared.'],
+  [3, 'Intermedio', 'Juego a menudo; uso las paredes, bandeja y voleas con cierta soltura.'],
+  [4, 'Avanzado', 'Juego mucho; domino los golpes y he jugado ligas o torneos amateur.'],
+  [5, 'Muy avanzado', 'Nivel de competición; víbora, por 3, defensas de pared sin problema.']
+];
+export const lvl = p => Math.min(5, Math.max(1, Math.round(+(p?.nivel) || 3)));
+
+// ── Sorteo de parejas EQUILIBRADO ──
+// 1) Se barajan los jugadores (azar entre los del mismo nivel).
+// 2) Se ordenan por nivel y se empareja el más fuerte con el más flojo, el 2.º con el penúltimo…
+//    Así se minimiza la diferencia entre la pareja más fuerte y la más débil.
+// 3) Si son impares, queda de reserva el del medio (nivel intermedio, el mejor sustituto).
+// 4) El orden de las parejas se baraja para que la revelación no vaya de la más fuerte a la más débil.
+// players: [{id, nivel}]
+export function drawPairs(players) {
+  const s = shuffle(players).sort((x, y) => lvl(y) - lvl(x));
+  const bench = [];
+  if (s.length % 2) bench.push(s.splice(Math.floor(s.length / 2), 1)[0].id);
+  const raw = [];
+  for (let i = 0; i < s.length / 2; i++) raw.push([s[i].id, s[s.length - 1 - i].id]);
+  const pairs = shuffle(raw).map(([a, b], i) => ({ id: 'p' + (i + 1), a, b }));
+  return { pairs, bench };
 }
 
 export function suggestGroups(nPairs) {
@@ -33,12 +53,14 @@ export function suggestGroups(nPairs) {
   return Math.ceil(nPairs / 5);           // grupos de 4–5 parejas
 }
 
-// Reparte las parejas (ya en orden aleatorio) en G grupos equilibrados.
-export function makeGroups(pairIds, G) {
+// Reparte las parejas en G grupos equilibrados por nivel total (reparto en serpiente).
+// strength: { pairId: suma de niveles }
+export function makeGroups(pairIds, G, strength = {}) {
   G = Math.max(1, Math.min(G, Math.floor(pairIds.length / 2) || 1));
-  const order = shuffle(pairIds);
+  const order = shuffle(pairIds).sort((a, b) => (strength[b] || 0) - (strength[a] || 0));
   const groups = Array.from({ length: G }, (_, i) => ({ name: String.fromCharCode(65 + i), pairIds: [] }));
-  order.forEach((p, i) => groups[i % G].pairIds.push(p));
+  order.forEach((p, i) => { const r = Math.floor(i / G), k = i % G; groups[r % 2 ? G - 1 - k : k].pairIds.push(p); });
+  groups.forEach(g => (g.pairIds = shuffle(g.pairIds)));
   return groups;
 }
 

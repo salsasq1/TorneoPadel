@@ -46,6 +46,9 @@ const fmtDayLong = ms => new Intl.DateTimeFormat('es-ES', { weekday: 'long', day
 const windowText = w => w ? `${fmtDay(w.start)} – ${fmtDay(w.end - 1)}${w.estimated ? ' (estimado)' : ''}` : '';
 const ROUND_COLORS = ['#1f4fbf', '#d9532b', '#0f8a6a', '#8b5cf6', '#c28a00', '#d6336c', '#0e7490', '#5c6b00'];
 const roundColor = r => ROUND_COLORS[(r - 1) % ROUND_COLORS.length];
+const lvBadge = p => `<span class="lv" title="Nivel ${L.lvl(p)}: ${esc(L.LEVELS[L.lvl(p) - 1][1])}">N${L.lvl(p)}</span>`;
+const pairStrength = () => Object.fromEntries((S.draw?.pairs || []).map(pr => [pr.id, L.lvl(P(pr.a)) + L.lvl(P(pr.b))]));
+const levelSelect = (id, cur, act, pid) => `<select id="${id}" data-act-change="${act}" ${pid ? `data-id="${esc(pid)}"` : ''} style="width:auto;min-height:38px">${L.LEVELS.map(([n, t]) => `<option value="${n}"${n === cur ? ' selected' : ''}>${n} · ${t}</option>`).join('')}</select>`;
 const allVenues = () => [...DEFAULT_VENUES, ...(S.venues || [])];
 const sideOf = (m, p) => (m.players[0] === p || m.players[1] === p) ? 'A' : (m.players.includes(p) ? 'B' : null);
 const initials = s => (s || '?').trim().slice(0, 2).toUpperCase();
@@ -255,7 +258,8 @@ function vInicio() {
   let body = '';
   if (S.me) {
     const p = P(S.me), pr = myPair();
-    body += `<div class="card"><div class="player"><div class="av">${esc(initials(p.nick))}</div><div><div class="nick">${esc(p.nick)}</div><div class="muted small">${esc(fullName(p))} · ${esc(muniShort(p.municipio))}</div></div></div>
+    body += `<div class="card"><div class="player"><div class="av">${esc(initials(p.nick))}</div><div><div class="nick">${esc(p.nick)} ${lvBadge(p)}</div><div class="muted small">${esc(fullName(p))} · ${esc(muniShort(p.municipio))}</div></div></div>
+      ${status() === 'registration' ? `<label class="row small" style="gap:8px;margin-top:12px">Mi nivel ${levelSelect('myLevel', L.lvl(p), 'my-level')}</label>` : ''}
       <p class="small" style="margin-top:14px">Estás inscrito. ${pr && S.draw.revealed >= S.draw.pairs.length ? `Tu pareja es <b>${esc(nick(pr.a === S.me ? pr.b : pr.a))}</b>.` : 'Tu pareja se decidirá en el sorteo.'}</p>
       ${nextMatchHtml()}
       <div class="row"><button class="btn ghost sm" data-act="forget">Este no soy yo</button>${status() === 'registration' ? '<button class="btn danger sm" data-act="del-me">Borrar mi inscripción</button>' : ''}</div></div>`;
@@ -295,6 +299,9 @@ function regForm() {
       <label class="f"><span>Mote de pádel</span><input id="rNick" required maxlength="24" placeholder="Ej.: La Pared"></label>
       <label class="f"><span>Municipio donde vives</span><select id="rMuni" required>${muniOptions()}</select></label>
     </div>
+    <fieldset class="levels"><legend>Tu nivel de pádel <span class="muted small" style="font-weight:500">— sé sincero: sirve para hacer parejas equilibradas</span></legend>
+      ${L.LEVELS.map(([n, t, d]) => `<label class="lvopt"><input type="radio" name="rNivel" id="rNivel${n}" value="${n}"><span><b class="num">${n}</b><strong>${t}</strong><em>${d}</em></span></label>`).join('')}
+    </fieldset>
     <label class="f" style="max-width:260px"><span>PIN de 4 cifras</span><input id="rPin" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="••••"></label>
     <p class="tiny muted">Tus <b>apellidos solo los ve el organizador</b>; el resto del equipo verá tu nombre, la inicial y tu mote. Del sitio donde vives solo se guarda el municipio (o distrito), nunca la dirección, y solo para calcular un punto de encuentro justo. El PIN te permite entrar desde otro móvil y confirmar resultados; no lo compartas.</p>
     <div class="err" id="rErr"></div>
@@ -312,15 +319,16 @@ function vInscritos() {
   const list = S.players.slice().sort((a, b) => a.createdAt - b.createdAt);
   if (!list.length) return `<section class="band"><div class="wrap empty"><b>Todavía no hay nadie</b>Comparte el enlace con tu equipo para que se apunten.</div></section>`;
   return `<section class="band"><div class="wrap"><h2>${list.length} inscrito${list.length === 1 ? '' : 's'}</h2>
-    <div class="grid g3">${list.map(p => `<div class="card${p.id === S.me ? '' : ' flat'}"><div class="player"><div class="av">${esc(initials(p.nick))}</div><div><div class="nick">${esc(p.nick)}${p.id === S.me ? ' <span class="tag ok">Tú</span>' : ''}</div><div class="muted small">${esc(fullName(p))}</div><div class="tiny muted">${esc(muniShort(p.municipio))}</div></div></div></div>`).join('')}</div></div></section>`;
+    <div class="grid g3">${list.map(p => `<div class="card${p.id === S.me ? '' : ' flat'}"><div class="player"><div class="av">${esc(initials(p.nick))}</div><div><div class="nick">${esc(p.nick)} ${lvBadge(p)}${p.id === S.me ? ' <span class="tag ok">Tú</span>' : ''}</div><div class="muted small">${esc(fullName(p))}</div><div class="tiny muted">${esc(muniShort(p.municipio))}</div></div></div></div>`).join('')}</div></div></section>`;
 }
 
 function pairCard(pr, i, hidden) {
   if (hidden) return `<div class="pair hidden" data-pair="${i}"><b>?</b></div>`;
   const a = P(pr.a), b = P(pr.b);
   return `<div class="pair" data-pair="${i}"><div class="lbl">Pareja ${i + 1}</div><div class="who">
-    <div data-n>${esc(a?.nick || '—')}<small>${esc(fullName(a))}</small></div>
-    <div data-n>${esc(b?.nick || '—')}<small>${esc(fullName(b))}</small></div></div></div>`;
+    <div data-n>${esc(a?.nick || '—')}<small>${esc(fullName(a))} · nivel ${L.lvl(a)}</small></div>
+    <div data-n>${esc(b?.nick || '—')}<small>${esc(fullName(b))} · nivel ${L.lvl(b)}</small></div></div>
+    <div class="psum">Nivel de la pareja <b>${L.lvl(a) + L.lvl(b)}</b></div></div>`;
 }
 
 function vSorteo() {
@@ -328,7 +336,8 @@ function vSorteo() {
   if (!d) {
     let adm = '';
     if (S.isAdmin) adm = `<div class="card" style="max-width:620px;margin:20px auto 0;text-align:left"><h3>Hacer el sorteo</h3>
-      <p class="small">Se formarán ${Math.floor(S.players.length / 2)} parejas al azar${S.players.length % 2 ? ' y 1 persona quedará de reserva' : ''}. ${st === 'registration' ? '<b>La inscripción sigue abierta: al sortear se cerrará.</b>' : ''}</p>
+      <p class="small">Se formarán ${Math.floor(S.players.length / 2)} parejas <b>equilibradas por nivel</b>: el más fuerte con el más flojo, el segundo con el penúltimo…, y al azar entre jugadores del mismo nivel${S.players.length % 2 ? '. Como sois impares, 1 persona de nivel intermedio quedará de reserva' : ''}.</p>
+      <p class="small">Niveles inscritos: ${L.LEVELS.map(([n]) => [n, S.players.filter(p => L.lvl(p) === n).length]).filter(x => x[1]).map(([n, c]) => `<b>${c}</b>×N${n}`).join(' · ')}. Puedes corregir niveles en Organizador → Inscritos antes de sortear.</p><p class="small"> ${st === 'registration' ? '<b>La inscripción sigue abierta: al sortear se cerrará.</b>' : ''}</p>
       <button class="btn primary" data-act="draw-make" ${S.players.length < 4 ? 'disabled' : ''}>Sortear parejas</button>${S.players.length < 4 ? '<p class="tiny muted" style="margin-top:8px">Hacen falta al menos 4 inscritos.</p>' : ''}</div>`;
     return `<section class="band"><div class="wrap empty"><b>Aún no hay sorteo</b>${st === 'registration' ? 'Se hará en directo cuando termine la cuenta atrás.' : 'El organizador lo lanzará en directo.'}${adm}</div></section>`;
   }
@@ -338,7 +347,7 @@ function vSorteo() {
     <div class="grid g3">${d.pairs.map((pr, i) => pairCard(pr, i, i >= rev)).join('')}</div>
     ${rev === total && d.bench?.length ? `<p class="note" style="margin-top:16px">${d.bench.map(id => `<b>${esc(nick(id))}</b>`).join(', ')} queda de reserva (somos impares). Entrará si alguien se cae.</p>` : ''}`;
   if (d.groupsRevealed) {
-    html += `<h2 style="margin-top:34px">${d.groups.length === 1 ? 'Liga única' : 'Grupos'}</h2><div class="grid g3">${d.groups.map(g => `<div class="group"><h3>${d.groups.length === 1 ? 'Todos contra todos' : 'Grupo ' + esc(g.name)}</h3><ol>${g.pairIds.map(id => `<li>${esc(pairLabel(id))}</li>`).join('')}</ol></div>`).join('')}</div>
+    html += `<h2 style="margin-top:34px">${d.groups.length === 1 ? 'Liga única' : 'Grupos'}</h2><div class="grid g3">${d.groups.map(g => `<div class="group"><h3>${d.groups.length === 1 ? 'Todos contra todos' : 'Grupo ' + esc(g.name)}</h3><ol>${g.pairIds.map(id => `<li>${esc(pairLabel(id))} <span class="muted small">· nivel ${pairStrength()[id] ?? '—'}</span></li>`).join('')}</ol><p class="tiny muted" style="margin:0 16px 12px">Nivel total del grupo: ${g.pairIds.reduce((t, id) => t + (pairStrength()[id] || 0), 0)}</p></div>`).join('')}</div>
       <p style="margin-top:16px"><a class="btn primary" href="#liga">Ver calendario y clasificación</a></p>`;
   }
   html += '</div></section>';
@@ -504,8 +513,8 @@ function vAdmin() {
       ${store.mode === 'demo' ? '<p class="note small" style="margin-top:12px">Estás en <b>modo demo</b>: los datos solo existen en este navegador. Conecta Firebase (ver LEEME) para que el enlace funcione para todos.</p>' : ''}</div>
     <div class="card"><h2>Resultados a revisar</h2>${attention.length ? `<div class="grid" style="gap:8px">${attention.map(m => matchRow(m)).join('')}</div>` : '<p class="muted">Nada pendiente.</p>'}</div>
   </div><div class="wrap" style="margin-top:16px">
-    <div class="card"><h2>Inscritos (${pl.length})</h2>${pl.length ? `<table class="stack"><thead><tr><th>Mote</th><th>Nombre completo (solo tú)</th><th>Municipio</th><th>PIN</th><th></th></tr></thead><tbody>
-      ${pl.map(p => `<tr><td><b>${esc(p.nick)}</b></td><td>${esc(fullName(p))}</td><td>${esc(muniShort(p.municipio))}</td><td><button class="btn sm ghost" data-act="show-pin" data-id="${esc(p.id)}">Ver</button></td><td><button class="btn sm danger" data-act="del-player" data-id="${esc(p.id)}" ${S.draw ? 'disabled title="Ya hay sorteo"' : ''}>Eliminar</button></td></tr>`).join('')}</tbody></table>` : '<p class="muted">Nadie todavía.</p>'}</div>
+    <div class="card"><h2>Inscritos (${pl.length})</h2>${pl.length ? `<table class="stack"><thead><tr><th>Mote</th><th>Nombre completo (solo tú)</th><th>Municipio</th><th>Nivel</th><th>PIN</th><th></th></tr></thead><tbody>
+      ${pl.map(p => `<tr><td><b>${esc(p.nick)}</b></td><td>${esc(fullName(p))}</td><td>${esc(muniShort(p.municipio))}</td><td>${S.draw ? lvBadge(p) : levelSelect('aLvl-' + p.id, L.lvl(p), 'adm-level', p.id)}</td><td><button class="btn sm ghost" data-act="show-pin" data-id="${esc(p.id)}">Ver</button></td><td><button class="btn sm danger" data-act="del-player" data-id="${esc(p.id)}" ${S.draw ? 'disabled title="Ya hay sorteo"' : ''}>Eliminar</button></td></tr>`).join('')}</tbody></table>` : '<p class="muted">Nadie todavía.</p>'}</div>
     <div class="grid g2" style="margin-top:16px">
       <form class="card" id="venueForm"><h2>Añadir sede</h2><p class="small muted">Hay ${DEFAULT_VENUES.length} clubes precargados. Añade aquí polideportivos o clubes que conozcáis.</p>
         <label class="f"><span>Nombre</span><input id="vName" required maxlength="60"></label>
@@ -662,10 +671,10 @@ function renderModal(first) {
 
 // ───────────────────────── demo ─────────────────────────
 const SAMPLE = [
-  ['Lucía', 'Martín', 'Gómez', 'La Pared', 'Getafe'], ['Javier', 'Ruiz', 'Ortega', 'Bandeja', 'Leganés'], ['Marta', 'Sánchez', 'Pérez', 'Smash', 'Madrid · Carabanchel'],
-  ['Diego', 'Fernández', 'López', 'El Muro', 'Alcorcón'], ['Elena', 'Navarro', 'Díaz', 'Víbora', 'Fuenlabrada'], ['Pablo', 'Moreno', 'Castillo', 'Chiquita', 'Móstoles'],
-  ['Sara', 'Jiménez', 'Romero', 'Globo', 'Parla'], ['Álvaro', 'Torres', 'Molina', 'Rulo', 'Pinto'], ['Carmen', 'Ruiz', 'Vega', 'Remate', 'Madrid · Usera'],
-  ['Sergio', 'Gil', 'Herrera', 'Por 3', 'Valdemoro'], ['Nuria', 'Blanco', 'Serrano', 'Contrapared', 'Rivas-Vaciamadrid'], ['Iván', 'Castro', 'Medina', 'Dejada', 'Madrid · Latina']
+  ['Lucía', 'Martín', 'Gómez', 'La Pared', 'Getafe', 3], ['Javier', 'Ruiz', 'Ortega', 'Bandeja', 'Leganés', 4], ['Marta', 'Sánchez', 'Pérez', 'Smash', 'Madrid · Carabanchel', 5],
+  ['Diego', 'Fernández', 'López', 'El Muro', 'Alcorcón', 2], ['Elena', 'Navarro', 'Díaz', 'Víbora', 'Fuenlabrada', 5], ['Pablo', 'Moreno', 'Castillo', 'Chiquita', 'Móstoles', 1],
+  ['Sara', 'Jiménez', 'Romero', 'Globo', 'Parla', 2], ['Álvaro', 'Torres', 'Molina', 'Rulo', 'Pinto', 3], ['Carmen', 'Ruiz', 'Vega', 'Remate', 'Madrid · Usera', 4],
+  ['Sergio', 'Gil', 'Herrera', 'Por 3', 'Valdemoro', 3], ['Nuria', 'Blanco', 'Serrano', 'Contrapared', 'Rivas-Vaciamadrid', 1], ['Iván', 'Castro', 'Medina', 'Dejada', 'Madrid · Latina', 2]
 ];
 function renderDemo() {
   const el = $('#demo');
@@ -681,13 +690,14 @@ function renderDemo() {
 
 // ───────────────────────── render ─────────────────────────
 function snapInputs(root) {
-  const vals = {}; root.querySelectorAll('input[id],select[id],textarea[id]').forEach(e => (vals[e.id] = e.type === 'checkbox' ? e.checked : e.value));
+  const vals = {}; root.querySelectorAll('input[id],select[id],textarea[id]').forEach(e => (vals[e.id] = e.type === 'checkbox' || e.type === 'radio' ? { c: e.checked } : e.value));
   const a = document.activeElement; return { vals, focus: a && root.contains(a) ? a.id : null };
 }
 function restoreInputs(root, k) {
   for (const [id, v] of Object.entries(k.vals)) {
     const e = root.querySelector('#' + CSS.escape(id));
     if (!e || e.readOnly || e.type === 'checkbox' || e.dataset.actChange) continue;
+    if (e.type === 'radio') { e.checked = !!v?.c; continue; }
     if (e.tagName === 'SELECT' && ![...e.options].some(o => o.value === v)) continue;
     e.value = v;
   }
@@ -789,7 +799,9 @@ const ACT = {
   'draw-redo': el => armed(el) && run(makeDraw, 'Sorteo repetido.'),
   'draw-next': () => run(() => store.patchDraw({ revealed: Math.min(S.draw.pairs.length, (S.draw.revealed || 0) + 1) })),
   'draw-all': () => run(() => store.patchDraw({ revealed: S.draw.pairs.length })),
-  'draw-groups': el => run(() => store.patchDraw({ groups: L.makeGroups(S.draw.pairs.map(p => p.id), +el.value) })),
+  'draw-groups': el => run(() => store.patchDraw({ groups: L.makeGroups(S.draw.pairs.map(p => p.id), +el.value, pairStrength()) })),
+  'my-level': el => run(() => store.setLevel(S.me, +el.value), 'Nivel actualizado.'),
+  'adm-level': el => run(() => store.setLevel(el.dataset.id, +el.value), 'Nivel corregido.'),
   'draw-publish': el => armed(el) && run(async () => {
     await store.createMatches(L.buildMatches(S.draw));
     await store.patchDraw({ groupsRevealed: true, publishedAt: Date.now() });
@@ -808,7 +820,7 @@ const ACT = {
   'demo-seed': () => run(async () => {
     if (status() === 'setup') await store.setConfig({ status: 'registration', regDeadline: null });
     const used = new Set(S.players.map(p => p.nick.toLowerCase()));
-    await store.demoSeed(SAMPLE.filter(s => !used.has(s[3].toLowerCase())).map(([nombre, ap1, ap2, nick, municipio]) => ({ nombre, ap1, ap2, nick, municipio })));
+    await store.demoSeed(SAMPLE.filter(s => !used.has(s[3].toLowerCase())).map(([nombre, ap1, ap2, nick, municipio, nivel]) => ({ nombre, ap1, ap2, nick, municipio, nivel })));
   }, 'Jugadores de prueba añadidos (PIN 1234).'),
   'demo-wipe': el => armed(el) && run(async () => { closeModal(); lastRevealed = null; accessCode = null; await store.demoWipe(); }, 'Demo reiniciada.'),
   'demo-as': el => run(() => store.demoActAs(el.value)),
@@ -834,8 +846,9 @@ const ACT = {
 async function makeDraw() {
   const ids = S.players.map(p => p.id);
   if (ids.length < 4) throw new Error('Hacen falta al menos 4 inscritos.');
-  const { pairs, bench } = L.drawPairs(ids);
-  const groups = L.makeGroups(pairs.map(p => p.id), L.suggestGroups(pairs.length));
+  const { pairs, bench } = L.drawPairs(S.players.map(p => ({ id: p.id, nivel: L.lvl(p) })));
+  const strength = Object.fromEntries(pairs.map(pr => [pr.id, L.lvl(P(pr.a)) + L.lvl(P(pr.b))]));
+  const groups = L.makeGroups(pairs.map(p => p.id), L.suggestGroups(pairs.length), strength);
   lastRevealed = 0;
   if (status() === 'registration') await store.setConfig({ status: 'closed', regDeadline: Date.now() });
   await store.saveDraw({ pairs, bench, groups, revealed: 0, groupsRevealed: false, createdAt: Date.now() });
@@ -845,10 +858,11 @@ async function makeDraw() {
 const FORMS = {
   regForm: () => run(async () => {
     const g = id => $(id).value.trim(), err = $('#rErr');
-    const d = { nombre: g('#rNombre'), ap1: g('#rAp1'), ap2: g('#rAp2'), nick: g('#rNick'), municipio: $('#rMuni').value, pin: g('#rPin') };
+    const d = { nombre: g('#rNombre'), ap1: g('#rAp1'), ap2: g('#rAp2'), nick: g('#rNick'), municipio: $('#rMuni').value, pin: g('#rPin'), nivel: +(document.querySelector('input[name=rNivel]:checked')?.value || 0) };
     err.textContent = '';
     if (!d.nombre || !d.ap1 || !d.nick) return (err.textContent = 'Rellena nombre, primer apellido y mote.');
     if (!PLACES[d.municipio]) return (err.textContent = 'Elige tu municipio de la lista.');
+    if (!d.nivel) return (err.textContent = 'Elige tu nivel de pádel.');
     if (!/^\d{4}$/.test(d.pin)) return (err.textContent = 'El PIN debe tener 4 cifras.');
     if (S.players.some(p => p.nick.toLowerCase() === d.nick.toLowerCase())) return (err.textContent = 'Ese mote ya está cogido. Elige otro.');
     await store.register(d);
