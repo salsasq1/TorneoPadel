@@ -46,7 +46,9 @@ const fmtDayLong = ms => new Intl.DateTimeFormat('es-ES', { weekday: 'long', day
 const windowText = w => w ? `${fmtDay(w.start)} – ${fmtDay(w.end - 1)}${w.estimated ? ' (estimado)' : ''}` : '';
 const ROUND_COLORS = ['#1f4fbf', '#d9532b', '#0f8a6a', '#8b5cf6', '#c28a00', '#d6336c', '#0e7490', '#5c6b00'];
 const roundColor = r => ROUND_COLORS[(r - 1) % ROUND_COLORS.length];
-const lvBadge = p => `<span class="lv" title="Nivel ${L.lvl(p)}: ${esc(L.LEVELS[L.lvl(p) - 1][1])}">N${L.lvl(p)}</span>`;
+const lvIcon = (n, cls = 'lvi') => `<img class="${cls}" src="img/nivel-${n}.png" alt="Nivel ${n}" title="Nivel ${n}: ${esc(L.LEVELS[n - 1][1])}" width="96" height="96" loading="lazy">`;
+const lvBadge = p => lvIcon(L.lvl(p));
+const pairIcons = id => { const pr = pairById(id); return pr ? `${lvBadge(P(pr.a))}${esc(nick(pr.a))} & ${lvBadge(P(pr.b))}${esc(nick(pr.b))}` : '—'; };
 const pairStrength = () => Object.fromEntries((S.draw?.pairs || []).map(pr => [pr.id, L.lvl(P(pr.a)) + L.lvl(P(pr.b))]));
 const levelSelect = (id, cur, act, pid) => `<select id="${id}" data-act-change="${act}" ${pid ? `data-id="${esc(pid)}"` : ''} style="width:auto;min-height:38px">${L.LEVELS.map(([n, t]) => `<option value="${n}"${n === cur ? ' selected' : ''}>${n} · ${t}</option>`).join('')}</select>`;
 const allVenues = () => [...DEFAULT_VENUES, ...(S.venues || [])];
@@ -178,14 +180,22 @@ function mountMap(slot, d) {
   if (!lmap) {
     lmap = LF.map(lmapEl, { scrollWheelZoom: false, attributionControl: true });
     lmap.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
+    const esriAttr = '© Esri, Maxar · © OpenStreetMap';
+    const hybrid = LF.layerGroup([
+      LF.tileLayer(ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: esriAttr }),
+      LF.tileLayer(ESRI + 'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 }),
+      LF.tileLayer(ESRI + 'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 })
+    ]);
     const layers = {
+      'Satélite con calles': hybrid,
       'Relieve': LF.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17, subdomains: 'abc', attribution: 'Mapa © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA) · Datos © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }),
       'Calles': LF.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }),
-      'Satélite': LF.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Imágenes © Esri, Maxar, Earthstar Geographics' })
     };
     let ok = 0, bad = 0;
-    Object.values(layers).forEach(l => l.on('tileload', () => ok++).on('tileerror', () => { bad++; if (bad >= 4 && ok === 0 && !tilesBroken) { tilesBroken = true; if (modalId) renderModal(false); } }));
-    layers['Relieve'].addTo(lmap);
+    const watch = l => l.on('tileload', () => ok++).on('tileerror', () => { bad++; if (bad >= 4 && ok === 0 && !tilesBroken) { tilesBroken = true; if (modalId) renderModal(false); } });
+    Object.values(layers).forEach(l => l.eachLayer ? l.eachLayer(watch) : watch(l));
+    hybrid.addTo(lmap);
     LF.control.layers(layers, null, { collapsed: false, position: 'topright' }).addTo(lmap);
     lLayer = LF.layerGroup().addTo(lmap);
   }
@@ -300,7 +310,7 @@ function regForm() {
       <label class="f"><span>Municipio donde vives</span><select id="rMuni" required>${muniOptions()}</select></label>
     </div>
     <fieldset class="levels"><legend>Tu nivel de pádel <span class="muted small" style="font-weight:500">— sé sincero: sirve para hacer parejas equilibradas</span></legend>
-      ${L.LEVELS.map(([n, t, d]) => `<label class="lvopt"><input type="radio" name="rNivel" id="rNivel${n}" value="${n}"><span><b class="num">${n}</b><strong>${t}</strong><em>${d}</em></span></label>`).join('')}
+      ${L.LEVELS.map(([n, t, d]) => `<label class="lvopt"><input type="radio" name="rNivel" id="rNivel${n}" value="${n}"><span>${lvIcon(n, 'lvbig')}<strong>Nivel ${n} · ${t}</strong><em>${d}</em></span></label>`).join('')}
     </fieldset>
     <label class="f" style="max-width:260px"><span>PIN de 4 cifras</span><input id="rPin" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="••••"></label>
     <p class="tiny muted">Tus <b>apellidos solo los ve el organizador</b>; el resto del equipo verá tu nombre, la inicial y tu mote. Del sitio donde vives solo se guarda el municipio (o distrito), nunca la dirección, y solo para calcular un punto de encuentro justo. El PIN te permite entrar desde otro móvil y confirmar resultados; no lo compartas.</p>
@@ -326,8 +336,8 @@ function pairCard(pr, i, hidden) {
   if (hidden) return `<div class="pair hidden" data-pair="${i}"><b>?</b></div>`;
   const a = P(pr.a), b = P(pr.b);
   return `<div class="pair" data-pair="${i}"><div class="lbl">Pareja ${i + 1}</div><div class="who">
-    <div data-n>${esc(a?.nick || '—')}<small>${esc(fullName(a))} · nivel ${L.lvl(a)}</small></div>
-    <div data-n>${esc(b?.nick || '—')}<small>${esc(fullName(b))} · nivel ${L.lvl(b)}</small></div></div>
+    <div>${lvIcon(L.lvl(a), 'lvp')}<span data-n>${esc(a?.nick || '—')}</span><small>${esc(fullName(a))}</small></div>
+    <div>${lvIcon(L.lvl(b), 'lvp')}<span data-n>${esc(b?.nick || '—')}</span><small>${esc(fullName(b))}</small></div></div>
     <div class="psum">Nivel de la pareja <b>${L.lvl(a) + L.lvl(b)}</b></div></div>`;
 }
 
@@ -347,7 +357,7 @@ function vSorteo() {
     <div class="grid g3">${d.pairs.map((pr, i) => pairCard(pr, i, i >= rev)).join('')}</div>
     ${rev === total && d.bench?.length ? `<p class="note" style="margin-top:16px">${d.bench.map(id => `<b>${esc(nick(id))}</b>`).join(', ')} queda de reserva (somos impares). Entrará si alguien se cae.</p>` : ''}`;
   if (d.groupsRevealed) {
-    html += `<h2 style="margin-top:34px">${d.groups.length === 1 ? 'Liga única' : 'Grupos'}</h2><div class="grid g3">${d.groups.map(g => `<div class="group"><h3>${d.groups.length === 1 ? 'Todos contra todos' : 'Grupo ' + esc(g.name)}</h3><ol>${g.pairIds.map(id => `<li>${esc(pairLabel(id))} <span class="muted small">· nivel ${pairStrength()[id] ?? '—'}</span></li>`).join('')}</ol><p class="tiny muted" style="margin:0 16px 12px">Nivel total del grupo: ${g.pairIds.reduce((t, id) => t + (pairStrength()[id] || 0), 0)}</p></div>`).join('')}</div>
+    html += `<h2 style="margin-top:34px">${d.groups.length === 1 ? 'Liga única' : 'Grupos'}</h2><div class="grid g3">${d.groups.map(g => `<div class="group"><h3>${d.groups.length === 1 ? 'Todos contra todos' : 'Grupo ' + esc(g.name)}</h3><ol>${g.pairIds.map(id => `<li>${pairIcons(id)}</li>`).join('')}</ol></div>`).join('')}</div>
       <p style="margin-top:16px"><a class="btn primary" href="#liga">Ver calendario y clasificación</a></p>`;
   }
   html += '</div></section>';
@@ -540,7 +550,7 @@ const readSets = prefix => [0, 1, 2].map(i => [$(`#${prefix}${i}a`)?.value.trim(
 function modalHtml(m) {
   const s = sideOf(m, S.me), r = L.parseSets(m.sets);
   const sideBox = (pid, side) => { const pr = pairById(pid); return `<div class="card flat"><div class="tiny" style="font-weight:700;color:var(--${side === 'A' ? 'a' : 'b'})">Pareja ${side === 'A' ? 'local' : 'visitante'}</div>
-    ${[pr.a, pr.b].map(id => { const p = P(id); return `<div class="player" style="margin-top:10px"><div class="av" style="background:var(--${side === 'A' ? 'a' : 'b'})">${esc(initials(p?.nick))}</div><div><div class="nick">${esc(p?.nick || '—')}${id === S.me ? ' <span class="tag ok">Tú</span>' : ''}</div><div class="tiny muted">${esc(fullName(p))} · ${esc(muniShort(p?.municipio))}</div></div></div>`; }).join('')}</div>`; };
+    ${[pr.a, pr.b].map(id => { const p = P(id); return `<div class="player" style="margin-top:10px"><div class="av" style="background:var(--${side === 'A' ? 'a' : 'b'})">${esc(initials(p?.nick))}</div><div><div class="nick">${esc(p?.nick || '—')} ${p ? lvBadge(p) : ''}${id === S.me ? ' <span class="tag ok">Tú</span>' : ''}</div><div class="tiny muted">${esc(fullName(p))} · ${esc(muniShort(p?.municipio))}</div></div></div>`; }).join('')}</div>`; };
 
   // Resultado
   const sc = sched(), w = L.windowOf(sc, m.round), exp = L.isExpired(m, sc);
@@ -931,7 +941,8 @@ document.addEventListener('keydown', e => {
 
 // ───────────────────────── arranque ─────────────────────────
 (async () => {
-  const useFb = FIREBASE_CONFIG && FIREBASE_CONFIG.projectId;
+  const forceDemo = /[?&]demo\b/.test(location.search);   // ?demo → probar con datos locales sin tocar Firebase
+  const useFb = !forceDemo && FIREBASE_CONFIG && FIREBASE_CONFIG.projectId;
   try { store = useFb ? await (await import('./store-firebase.js')).createFirebaseStore(FIREBASE_CONFIG, ADMIN_EMAIL) : createLocalStore(); }
   catch (e) { console.error(e); store = createLocalStore(); setTimeout(() => toast('No se pudo conectar con Firebase: funcionando en modo demo.', true), 500); }
   view = VIEWS_OK.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'inicio';
