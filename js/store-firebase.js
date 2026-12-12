@@ -17,7 +17,7 @@ export async function createFirebaseStore(config, adminEmail) {
   const db = F.getFirestore(app);
   const { doc, collection, onSnapshot, setDoc, updateDoc, deleteDoc, getDoc, getDocs, writeBatch, deleteField } = F;
 
-  const st = { config: null, players: [], priv: {}, draw: null, matches: [], venues: [], me: null, isAdmin: false, user: null, member: false, loading: true };
+  const st = { authError: null, config: null, players: [], priv: {}, draw: null, matches: [], venues: [], me: null, isAdmin: false, user: null, member: false, loading: true };
   const subs = new Set();
   const norm = s => ({ ...s, gated: !s.loading && !s.isAdmin && !s.member,
     matches: s.matches.map(m => ({ ...m, sets: (m.sets || []).map(x => Array.isArray(x) ? x : [x.a, x.b]) })) });
@@ -43,7 +43,11 @@ export async function createFirebaseStore(config, adminEmail) {
   let unLink = null, unMember = null;
   const ready = new Promise(res => {
     A.onAuthStateChanged(auth, async user => {
-      if (!user) { A.signInAnonymously(auth).catch(e => console.error(e)); return; }
+      if (!user) {
+        A.signInAnonymously(auth).catch(e => { console.error(e); st.authError = String(e?.code || e); st.loading = false; st.member = false; emit(); });
+        return;
+      }
+      st.authError = null;
       st.user = { uid: user.uid, email: user.email || null, anonymous: user.isAnonymous };
       st.isAdmin = user.isAnonymous ? false : await checkAdmin();
       st.priv = {};
@@ -70,9 +74,13 @@ export async function createFirebaseStore(config, adminEmail) {
 
     // Acceso
     async joinTeam(code) {
-      await setDoc(doc(db, 'members', myUid()), { code: String(code).trim(), at: Date.now() }).catch(e => {
-        if (String(e?.code).includes('permission')) throw new Error('Código incorrecto.'); throw e;
-      });
+      const c = String(code).trim();
+      // Se prueba tal cual, en mayúsculas y en minúsculas (que nadie se quede fuera por una mayúscula).
+      for (const v of [...new Set([c, c.toUpperCase(), c.toLowerCase()])]) {
+        try { await setDoc(doc(db, 'members', myUid()), { code: v, at: Date.now() }); return; }
+        catch (e) { if (!String(e?.code).includes('permission')) throw e; }
+      }
+      throw new Error('Código incorrecto. Revisa que no sobre ningún espacio.');
     },
     async getAccessCode() { const s = await getDoc(doc(db, 'secrets', 'access')); return s.exists() ? s.data().code : ''; },
     async setAccessCode(code) { await setDoc(doc(db, 'secrets', 'access'), { code }).catch(nice); },
@@ -86,7 +94,12 @@ export async function createFirebaseStore(config, adminEmail) {
       b.set(doc(db, 'private', ref.id), { ap1: d.ap1, ap2: d.ap2 || '' });
       b.set(doc(db, 'pins', ref.id), { pin: d.pin });
       b.set(doc(db, 'links', uid), { playerId: ref.id, pin: d.pin });
-      await b.commit().catch(nice);
+      await b.commit().catch(e => {
+        if (!String(e?.code).includes('permission')) throw e;
+        const c = st.config || {};
+        if (c.status !== 'registration' || (c.regDeadline && Date.now() >= c.regDeadline)) throw new Error('La inscripción está cerrada.');
+        throw new Error('Firebase ha rechazado la inscripción aunque está abierta. Avisa al organizador: probablemente tiene que publicar las reglas nuevas (firestore.rules).');
+      });
       return ref.id;
     },
     async recover(playerId, pin) {

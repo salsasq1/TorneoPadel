@@ -729,9 +729,10 @@ function render() {
   const v = $('#view'), keep = snapInputs(v);
   const title = S.config?.title || 'Torneo de pádel';
   $('#brandName').textContent = title; document.title = title;
-  if (S.loading || S.gated) {
+  if (S.authError || S.loading || S.gated) {
     $('#tabs').innerHTML = ''; closeModal();
-    v.innerHTML = S.loading ? '<section class="band"><div class="wrap empty"><b>Conectando…</b></div></section>' : vGate();
+    v.innerHTML = S.authError ? `<section class="band"><div class="wrap empty"><b>No se puede conectar</b>Firebase no permite entrar sin cuenta (${esc(S.authError)}). Organizador: activa el proveedor «Anónimo» en Authentication → Método de inicio de sesión.</div></section>`
+      : S.loading ? '<section class="band"><div class="wrap empty"><b>Conectando…</b></div></section>' : vGate();
     restoreInputs(v, keep); renderDemo();
     $('#footMode').textContent = store.mode === 'demo' ? 'Modo demo (datos locales)' : 'Acceso privado';
     return;
